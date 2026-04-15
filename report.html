@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Reports - PDEI</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+<div class="sidebar">
+    <h2>🛡 PDEI</h2>
+    <a href="dashboard.html">🏠 Dashboard</a>
+    <a href="case-registration.html">📁 Register Case</a>
+    <a href="upload-evidence.html">📤 Upload</a>
+    <a href="report.html">📊 Reports</a>
+</div>
+
+<div class="main-content">
+
+<div class="top-bar">
+    <h1>Case Report</h1>
+    <a href="index.html" class="logout-btn">Logout</a>
+</div>
+
+<div class="page-center">
+<div class="container">
+
+<h2>🔎 Search Case</h2>
+
+<input type="text" id="searchCaseId" placeholder="Enter Case ID">
+<input type="text" id="searchOfficerId" placeholder="Enter Officer ID">
+
+<button onclick="searchCase()">Search</button>
+
+<div id="result" style="margin-top:20px;color:white;"></div>
+
+</div>
+</div>
+</div>
+
+<script>
+function simpleHash(str){
+let hash = 0;
+for(let i=0;i<str.length;i++){
+hash += str.charCodeAt(i);
+}
+return hash;
+}
+
+function searchCase(){
+
+const caseId = document.getElementById("searchCaseId").value;
+const officerId = document.getElementById("searchOfficerId").value;
+
+const storedData = localStorage.getItem(caseId);
+
+if(!storedData){
+document.getElementById("result").innerHTML = "❌ Case Not Found";
+return;
+}
+
+const caseData = JSON.parse(storedData);
+
+if(caseData.officerId !== officerId){
+document.getElementById("result").innerHTML = "❌ Officer ID does not match";
+return;
+}
+
+document.getElementById("result").innerHTML = `
+<h3>Case Details</h3>
+<p><b>Case ID:</b> ${caseData.caseId}</p>
+<p><b>Date:</b> ${caseData.caseDate}</p>
+<p><b>Officer ID:</b> ${caseData.officerId}</p>
+<p><b>Branch:</b> ${caseData.branch}</p>
+<p><b>Victim Name:</b> ${caseData.victimName}</p>
+<p><b>Victim Address:</b> ${caseData.victimAddress}</p>
+<p><b>Description:</b> ${caseData.caseDescription}</p>
+<button onclick="verifyCase('${caseId}')">Verify Integrity</button>
+`;
+}
+
+function verifyCase(caseId){
+
+const storedData = localStorage.getItem(caseId);
+const caseData = JSON.parse(storedData);
+
+const currentHash = simpleHash(JSON.stringify({
+caseId: caseData.caseId,
+caseDate: caseData.caseDate,
+officerId: caseData.officerId,
+branch: caseData.branch,
+victimName: caseData.victimName,
+victimAddress: caseData.victimAddress,
+caseDescription: caseData.caseDescription
+}));
+
+if(currentHash === caseData.hash){
+alert("✅ Case Data Verified - Not Tampered");
+}else{
+alert("⚠️ Data Tampered!");
+}
+
+}
+</script>
+
+</body>
+</html> 
